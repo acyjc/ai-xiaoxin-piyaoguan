@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 孝心辟谣官 · 交互 Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wx-green:#07c160;
+    --wx-bg:#ededed;
+    --wx-bubble:#fff;
+    --wx-bot:#d8eef9;
+    --ink:#1a1a1a;
+    --muted:#888;
+    --line:#e5e5e5;
+    --accent:#d94f1e;
+    --gold:#b8893a;
+    --green:#3f6b4e;
+    --danger:#e74c3c;
+    --warn:#f39c12;
+    --safe:#27ae60;
+    --card-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC",sans-serif;
+    background:#f5f5f5;color:var(--ink);
+    min-height:100vh;
+  }
+
+  /* 顶部导航 */
+  .navbar{
+    background:#fff;border-bottom:1px solid var(--line);
+    padding:14px 24px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:100;
+  }
+  .navbar .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+  .navbar .brand .dot{width:10px;height:10px;background:var(--wx-green);border-radius:50%}
+  .tabs{display:flex;gap:4px;background:#f0f0f0;border-radius:8px;padding:3px}
+  .tab{
+    padding:8px 20px;border:none;background:transparent;cursor:pointer;
+    font-size:14px;font-weight:500;color:var(--muted);border-radius:6px;
+    transition:all .2s;font-family:inherit;
+  }
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+  /* 视图容器 */
+  .view{display:none;padding:30px 24px;max-width:1200px;margin:0 auto}
+  .view.active{display:block}
+
+  /* ===== C 端：模拟微信群 ===== */
+  .c-end{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
+  .phone-frame{
+    width:390px;height:680px;background:#fff;border-radius:32px;
+    box-shadow:0 20px 60px rgba(0,0,0,.15);overflow:hidden;
+    display:flex;flex-direction:column;border:8px solid #1a1a1a;
+    position:relative;
+  }
+  .phone-status{
+    background:#f7f7f7;padding:8px 20px;font-size:12px;color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .phone-header{
+    background:#f7f7f7;padding:12px 16px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;
+  }
+  .phone-header .back{color:var(--wx-green);font-size:18px;cursor:pointer}
+  .phone-header .title{font-weight:600;font-size:15px;flex:1;text-align:center}
+  .phone-header .members{font-size:11px;color:var(--muted);text-align:center;margin-top:2px}
+  .phone-header .more{color:var(--muted);font-size:18px}
+
+  .chat-area{
+    flex:1;overflow-y:auto;padding:12px 14px;background:var(--wx-bg);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .chat-area::-webkit-scrollbar{width:4px}
+  .chat-area::-webkit-scrollbar-thumb{background:#ccc;border-radius:2px}
+
+  .msg{display:flex;gap:8px;max-width:85%}
+  .msg.self{align-self:flex-end;flex-direction:row-reverse}
+  .msg .avatar{
+    width:38px;height:38px;border-radius:4px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:#fff;font-weight:600;
+  }
+  .msg .bubble{
+    background:var(--wx-bubble);border-radius:4px;padding:9px 12px;
+    font-size:14px;line-height:1.5;position:relative;
+    box-shadow:var(--card-shadow);word-break:break-all;
+  }
+  .msg.self .bubble{background:#95ec69}
+  .msg.bot .bubble{background:var(--wx-bot)}
+  .msg .name{font-size:11px;color:var(--muted);margin-bottom:3px}
+
+  /* 链接卡片 */
+  .link-card{
+    background:#fff;border-radius:8px;overflow:hidden;margin-top:6px;
+    border:1px solid var(--line);max-width:240px;
+  }
+  .link-card .lc-img{
+    width:100%;height:90px;background:linear-gradient(135deg,#ff6b6b,#ee5a24);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;
+  }
+  .link-card.invest .lc-img{background:linear-gradient(135deg,#f39c12,#e67e22)}
+  .link-card.normal .lc-img{background:linear-gradient(135deg,#3498db,#2980b9)}
+  .link-card .lc-title{padding:8px 10px;font-size:13px;font-weight:500;line-height:1.4}
+  .link-card .lc-src{padding:0 10px 8px;font-size:11px;color:var(--muted)}
+
+  /* 查证过程动画 */
+  .verify-process{
+    background:#fff;border-radius:8px;padding:12px;margin-top:6px;
+    border:1px solid var(--line);
+  }
+  .verify-step{
+    display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;color:var(--muted);
+  }
+  .verify-step .icon{
+    width:18px;height:18px;border-radius:50%;border:2px solid #ddd;
+    display:flex;align-items:center;justify-content:center;font-size:10px;
+    transition:all .3s;
+  }
+  .verify-step.active .icon{border-color:var(--wx-green);background:var(--wx-green);color:#fff}
+  .verify-step.done .icon{border-color:var(--safe);background:var(--safe);color:#fff}
+  .verify-step.active{color:var(--ink);font-weight:500}
+
+  /* 查证结果卡片 */
+  .result-card{
+    background:#fff;border-radius:8px;overflow:hidden;margin-top:6px;
+    border:1px solid var(--line);max-width:280px;
+  }
+  .result-card .rc-header{
+    padding:8px 12px;font-size:12px;font-weight:600;
+    display:flex;align-items:center;gap:6px;
+  }
+  .result-card.rumor .rc-header{background:#fdecea;color:var(--danger)}
+  .result-card.safe .rc-header{background:#e8f5e9;color:var(--safe)}
+  .result-card.unknown .rc-header{background:#fff8e1;color:var(--warn)}
+  .result-card .rc-body{padding:10px 12px;font-size:13px;line-height:1.6;color:#333}
+  .result-card .rc-source{
+    padding:6px 12px 10px;font-size:11px;color:var(--gold);
+    display:flex;align-items:center;gap:4px;
+  }
+
+  /* 底部链接选择器 */
+  .link-picker{
+    background:#f7f7f7;padding:10px 14px;border-top:1px solid var(--line);
+  }
+  .link-picker .label{font-size:11px;color:var(--muted);margin-bottom:8px}
+  .link-options{display:flex;gap:8px;flex-wrap:wrap}
+  .link-btn{
+    padding:7px 12px;background:#fff;border:1px solid var(--line);border-radius:6px;
+    font-size:12px;cursor:pointer;transition:all .2s;font-family:inherit;
+    display:flex;align-items:center;gap:5px;
+  }
+  .link-btn:hover{border-color:var(--wx-green);color:var(--wx-green)}
+  .link-btn .dot{width:6px;height:6px;border-radius:50%}
+  .link-btn.rumor .dot{background:var(--danger)}
+  .link-btn.invest .dot{background:var(--warn)}
+  .link-btn.normal .dot{background:var(--safe)}
+
+  /* 侧边说明 */
+  .side-info{width:320px;display:flex;flex-direction:column;gap:16px}
+  .info-card{
+    background:#fff;border-radius:12px;padding:20px;box-shadow:var(--card-shadow);
+  }
+  .info-card h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .info-card h3 .num{
+    width:22px;height:22px;background:var(--accent);color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  .info-card p{font-size:13px;color:var(--muted);line-height:1.6}
+  .info-card .highlight{color:var(--accent);font-weight:500}
+
+  /* ===== B 端：数据看板 ===== */
+  .b-end{max-width:1100px;margin:0 auto}
+  .b-header{margin-bottom:24px}
+  .b-header h2{font-size:24px;margin-bottom:6px}
+  .b-header p{color:var(--muted);font-size:14px}
+  .b-header .filter{
+    display:inline-flex;gap:4px;background:#f0f0f0;border-radius:8px;padding:3px;margin-top:12px;
+  }
+  .b-header .filter button{
+    padding:6px 14px;border:none;background:transparent;cursor:pointer;
+    font-size:13px;border-radius:6px;font-family:inherit;color:var(--muted);
+  }
+  .b-header .filter button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  @media(max-width:760px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+  .stat-card{
+    background:#fff;border-radius:12px;padding:20px;box-shadow:var(--card-shadow);
+  }
+  .stat-card .label{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .stat-card .value{font-size:28px;font-weight:900;color:var(--ink)}
+  .stat-card .trend{font-size:12px;margin-top:6px}
+  .stat-card .trend.up{color:var(--safe)}
+  .stat-card .trend.down{color:var(--danger)}
+
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+  @media(max-width:760px){.charts-row{grid-template-columns:1fr}}
+  .chart-card{
+    background:#fff;border-radius:12px;padding:20px;box-shadow:var(--card-shadow);
+  }
+  .chart-card h3{font-size:15px;margin-bottom:16px}
+  .bar-chart{display:flex;flex-direction:column;gap:12px}
+  .bar-row{display:flex;align-items:center;gap:10px}
+  .bar-row .name{width:80px;font-size:13px;text-align:right}
+  .bar-row .bar-wrap{flex:1;height:24px;background:#f5f5f5;border-radius:4px;overflow:hidden;position:relative}
+  .bar-row .bar{height:100%;border-radius:4px;transition:width 1s ease}
+  .bar-row .num{width:40px;font-size:12px;color:var(--muted);text-align:right}
+
+  .pie-chart{display:flex;align-items:center;justify-content:center;gap:30px;flex-wrap:wrap}
+  .pie{
+    width:160px;height:160px;border-radius:50%;
+    background:conic-gradient(
+      var(--danger) 0% 40%,
+      var(--warn) 40% 65%,
+      #9b59b6 65% 82%,
+      #3498db 82% 100%
+    );
+    position:relative;
+  }
+  .pie::after{
+    content:"";position:absolute;inset:30px;background:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pie-center{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;font-size:12px;color:var(--muted);z-index:1;
+  }
+  .pie-center .big{font-size:22px;font-weight:900;color:var(--ink)}
+  .legend{display:flex;flex-direction:column;gap:8px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
+  .legend-item .color{width:12px;height:12px;border-radius:2px}
+  .legend-item .pct{margin-left:auto;color:var(--muted);font-size:12px}
+
+  .table-card{
+    background:#fff;border-radius:12px;padding:20px;box-shadow:var(--card-shadow);
+  }
+  .table-card h3{font-size:15px;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .risk-badge{
+    display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;
+  }
+  .risk-badge.high{background:#fdecea;color:var(--danger)}
+  .risk-badge.medium{background:#fff3e0;color:var(--warn)}
+  .risk-badge.low{background:#e8f5e9;color:var(--safe)}
+
+  /* 通用动画 */
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fadeIn .4s ease}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .pulse{animation:pulse 1s infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{animation:spin 1s linear infinite}
+
+  .typing{display:flex;gap:4px;padding:4px 0}
+  .typing span{
+    width:6px;height:6px;background:var(--muted);border-radius:50%;
+    animation:pulse 1.4s infinite;
+  }
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+
+  .hint{
+    text-align:center;padding:20px;color:var(--muted);font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="brand"><span class="dot"></span> AI 孝心辟谣官 · 交互 Demo</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchView('c')">C 端 · 家庭群体验</button>
+    <button class="tab" onclick="switchView('b')">B 端 · 数据看板</button>
+  </div>
+</nav>
+
+<!-- ============ C 端视图 ============ -->
+<div class="view active" id="view-c">
+  <div class="c-end">
+    <!-- 手机模拟 -->
+    <div class="phone-frame">
+      <div class="phone-status">
+        <span>9:41</span>
+        <span>📶 5G &nbsp; 100%</span>
+      </div>
+      <div class="phone-header">
+        <span class="back">‹</span>
+        <div style="flex:1">
+          <div class="title">相亲相爱一家人 (6)</div>
+          <div class="members">妈妈、爸爸、二姨、舅舅、小助手🤖</div>
+        </div>
+        <span class="more">···</span>
+      </div>
+
+      <div class="chat-area" id="chatArea">
+        <!-- 系统提示 -->
+        <div style="text-align:center">
+          <span style="background:#d9d9d9;color:#fff;font-size:11px;padding:3px 8px;border-radius:3px">
+            科普小助手已加入群聊
+          </span>
+        </div>
+
+        <!-- 机器人自我介绍 -->
+        <div class="msg bot fade-in">
+          <div class="avatar" style="background:var(--wx-green)">🤖</div>
+          <div>
+            <div class="name">科普小助手</div>
+            <div class="bubble">
+              大家好！我是家庭群科普小助手。当群里有链接时，我会自动查证并给出权威信源的科普。<br><br>
+              🔒 我只查证链接，不会记录大家的聊天内容。点击下方"同意"即可生效。
+            </div>
+          </div>
+        </div>
+
+        <!-- 群主确认 -->
+        <div class="msg self fade-in">
+          <div class="avatar" style="background:var(--accent)">我</div>
+          <div class="bubble">同意 👍</div>
+        </div>
+
+        <!-- 妈妈日常 -->
+        <div class="msg fade-in">
+          <div class="avatar" style="background:#e74c3c">妈</div>
+          <div>
+            <div class="name">妈妈</div>
+            <div class="bubble">今天天气不错，大家记得多喝水~</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部链接选择器 -->
+      <div class="link-picker">
+        <div class="label">👇 点击模拟家人发送链接，触发机器人查证</div>
+        <div class="link-options">
+          <button class="link-btn rumor" onclick="sendLink('rumor')">
+            <span class="dot"></span> 养生谣言
+          </button>
+          <button class="link-btn invest" onclick="sendLink('invest')">
+            <span class="dot"></span> 投资骗局
+          </button>
+          <button class="link-btn normal" onclick="sendLink('normal')">
+            <span class="dot"></span> 正常文章
+          </button>
+          <button class="link-btn" onclick="sendLink('unknown')">
+            <span class="dot" style="background:#999"></span> 未知链接
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 侧边说明 -->
+    <div class="side-info">
+      <div class="info-card">
+        <h3><span class="num">1</span> 体验流程</h3>
+        <p>点击底部按钮模拟家人在群里发链接，<span class="highlight">机器人会自动查证</span>并回复权威科普。</p>
+      </div>
+      <div class="info-card">
+        <h3><span class="num">2</span> 核心技术</h3>
+        <p>查证过程展示 MCP 多智能体协作：<br>
+        Triage → Scraper → RAG → Summary<br>
+        <span class="highlight">RAG 匹配权威信源，不靠 LLM 推理判定</span></p>
+      </div>
+      <div class="info-card">
+        <h3><span class="num">3</span> 四种场景</h3>
+        <p>🔴 <b>养生谣言</b>：命中权威辟谣，给出信源<br>
+        🟠 <b>投资骗局</b>：触发风险词预警<br>
+        🟢 <b>正常文章</b>：确认可信，不干预<br>
+        ⚪ <b>未知链接</b>：诚实回答"暂无定性"</p>
+      </div>
+      <div class="info-card">
+        <h3><span class="num">4</span> 隐私合规</h3>
+        <p>机器人只处理含链接的消息，<span class="highlight">绝不记录聊天上下文</span>，处理完即从内存释放。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ B 端视图 ============ -->
+<div class="view" id="view-b">
+  <div class="b-end">
+    <div class="b-header">
+      <h2>XX街道 · 反诈科普数据看板</h2>
+      <p>数据已脱敏聚合，不涉及任何家庭或个人维度</p>
+      <div class="filter">
+        <button class="active">本月</button>
+        <button>本季度</button>
+        <button>本年度</button>
+      </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="label">家庭群覆盖数</div>
+        <div class="value">328</div>
+        <div class="trend up">↑ 12.5% 较上月</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">本月查证次数</div>
+        <div class="value">1,847</div>
+        <div class="trend up">↑ 23.8%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">命中权威辟谣</div>
+        <div class="value">743</div>
+        <div class="trend up">命中率 40.2%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">高风险链接拦截</div>
+        <div class="value">86</div>
+        <div class="trend down">↓ 5.2% 较上月</div>
+      </div>
+    </div>
+
+    <!-- 图表区 -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>谣言类型分布</h3>
+        <div class="pie-chart">
+          <div class="pie">
+            <div class="pie-center">
+              <div class="big">1,847</div>
+              <div>总查证</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><span class="color" style="background:var(--danger)"></span> 养生健康 <span class="pct">40%</span></div>
+            <div class="legend-item"><span class="color" style="background:var(--warn)"></span> 投资理财 <span class="pct">25%</span></div>
+            <div class="legend-item"><span class="color" style="background:#9b59b6"></span> 社会热点 <span class="pct">17%</span></div>
+            <div class="legend-item"><span class="color" style="background:#3498db"></span> 其他 <span class="pct">18%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>高发时段分布</h3>
+        <div class="bar-chart">
+          <div class="bar-row">
+            <span class="name">6-9点</span>
+            <div class="bar-wrap"><div class="bar" style="background:var(--warn);width:65%"></div></div>
+            <span class="num">312</span>
+          </div>
+          <div class="bar-row">
+            <span class="name">9-12点</span>
+            <div class="bar-wrap"><div class="bar" style="background:var(--warn);width:45%"></div></div>
+            <span class="num">216</span>
+          </div>
+          <div class="bar-row">
+            <span class="name">12-14点</span>
+            <div class="bar-wrap"><div class="bar" style="background:var(--danger);width:85%"></div></div>
+            <span class="num">408</span>
+          </div>
+          <div class="bar-row">
+            <span class="name">14-18点</span>
+            <div class="bar-wrap"><div class="bar" style="background:var(--warn);width:55%"></div></div>
+            <span class="num">264</span>
+          </div>
+          <div class="bar-row">
+            <span class="name">18-22点</span>
+            <div class="bar-wrap"><div class="bar" style="background:var(--danger);width:95%"></div></div>
+            <span class="num">456</span>
+          </div>
+          <div class="bar-row">
+            <span class="name">22-6点</span>
+            <div class="bar-wrap"><div class="bar" style="background:#bbb;width:20%"></div></div>
+            <span class="num">96</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 高危域名表 -->
+    <div class="table-card">
+      <h3>TOP 5 高危域名（本月）</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>域名</th>
+            <th>类型</th>
+            <th>拦截次数</th>
+            <th>风险等级</th>
+            <th>首次出现</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>jiankang-bao.net</td>
+            <td>养生伪科学</td>
+            <td>42</td>
+            <td><span class="risk-badge high">高</span></td>
+            <td>07-03</td>
+          </tr>
+          <tr>
+            <td>licai-fuwu.com</td>
+            <td>投资诈骗</td>
+            <td>31</td>
+            <td><span class="risk-badge high">高</span></td>
+            <td>07-05</td>
+          </tr>
+            <tr>
+            <td>yangsheng-mi.net</td>
+            <td>养生伪科学</td>
+            <td>28</td>
+            <td><span class="risk-badge medium">中</span></td>
+            <td>07-08</td>
+          </tr>
+          <tr>
+            <td>shenghuo-baike.org</td>
+            <td>虚假百科</td>
+            <td>19</td>
+            <td><span class="risk-badge medium">中</span></td>
+            <td>07-12</td>
+          </tr>
+          <tr>
+            <td>pianzi-wangluo.com</td>
+            <td>钓鱼网站</td>
+            <td>12</td>
+            <td><span class="risk-badge high">高</span></td>
+            <td>07-15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 视图切换 =====
+function switchView(v){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active', (v==='c'&&i===0)||(v==='b'&&i===1));
+  });
+  document.getElementById('view-c').classList.toggle('active', v==='c');
+  document.getElementById('view-b').classList.toggle('active', v==='b');
+}
+
+// ===== 模拟数据 =====
+const linkData = {
+  rumor: {
+    sender: {name:'二姨', avatar:'二', color:'#e67e22'},
+    link: {
+      type:'rumor', emoji:'🩺',
+      title:'震惊！这5种食物千万别吃，致癌！转发家人',
+      src:'jiankang-bao.net'
+    },
+    process:[
+      {step:'Triage Agent · 识别可疑链接', delay:600},
+      {step:'Scraper Agent · 抓取链接内容', delay:1200},
+      {step:'RAG Agent · 检索权威信源...', delay:2000},
+      {step:'Summary Agent · 生成中立摘要', delay:2800}
+    ],
+    result:{
+      type:'rumor', icon:'⚠️',
+      title:'查证结果：该说法不准确',
+      body:'根据丁香医生科普，目前没有任何权威研究表明这5种食物致癌。该文章系2022年旧谣复传，已被国家市监总局辟谣。食物不能简单判定为"致癌"，关键在摄入量。',
+      source:'丁香医生 · 2024-03-15'
+    }
+  },
+  invest: {
+    sender: {name:'爸爸', avatar:'爸', color:'#3498db'},
+    link: {
+      type:'invest', emoji:'💰',
+      title:'内部渠道！稳赚不赔，年化收益30%，名额有限',
+      src:'licai-fuwu.com'
+    },
+    process:[
+      {step:'Triage Agent · 识别可疑链接', delay:500},
+      {step:'Risk Agent · 检测到风险关键词：内部渠道、稳赚不赔', delay:1000},
+      {step:'域名黑名单匹配 · 命中高危域名', delay:1500},
+      {step:'生成风险预警', delay:2000}
+    ],
+    result:{
+      type:'rumor', icon:'🚨',
+      title:'风险预警：疑似投资骗局',
+      body:'该链接含高风险特征：①承诺"稳赚不赔"违反金融法规；②使用"内部渠道"话术，常见于非法集资；③域名 licai-fuwu.com 已被多人举报。',
+      source:'国家反诈中心 · 风险提示'
+    }
+  },
+  normal: {
+    sender: {name:'舅舅', avatar:'舅', color:'#27ae60'},
+    link: {
+      type:'normal', emoji:'📰',
+      title:'人民日报：夏季饮食注意这几点，营养专家给出建议',
+      src:'people.com.cn'
+    },
+    process:[
+      {step:'Triage Agent · 识别链接', delay:500},
+      {step:'Scraper Agent · 抓取内容', delay:1000},
+      {step:'RAG Agent · 检索信源...', delay:1800},
+      {step:'匹配结果：权威媒体原文', delay:2400}
+    ],
+    result:{
+      type:'safe', icon:'✅',
+      title:'查证结果：来源可信',
+      body:'该链接为人民日报官方文章，内容来自营养专家访谈，信息准确可靠。可以放心阅读和转发。',
+      source:'人民日报 · 2024-07-08'
+    }
+  },
+  unknown: {
+    sender: {name:'二姨', avatar:'二', color:'#e67e22'},
+    link: {
+      type:'normal', emoji:'❓',
+      title:'一种新的养生方法，据说很有效...',
+      src:'unknown-blog.xyz'
+    },
+    process:[
+      {step:'Triage Agent · 识别链接', delay:500},
+      {step:'Scraper Agent · 抓取内容', delay:1000},
+      {step:'RAG Agent · 检索权威信源...', delay:1800},
+      {step:'未命中权威信源', delay:2400}
+    ],
+    result:{
+      type:'unknown', icon:'❓',
+      title:'查证结果：暂无权威定性',
+      body:'目前各大权威媒体暂未对该内容进行报道或科普。小助手建议您保持谨慎，不要轻易相信未经验证的健康信息，如有健康问题请咨询专业医生。',
+      source:'暂无权威信源匹配'
+    }
+  }
+};
+
+// ===== 发送链接 + 查证流程 =====
+let isProcessing = false;
+
+function sendLink(type){
+  if(isProcessing) return;
+  isProcessing = true;
+
+  const data = linkData[type];
+  const chat = document.getElementById('chatArea');
+
+  // 1. 发送者发链接
+  const msgLink = createMsg(data.sender, `
+    <div class="link-card ${data.link.type}">
+      <div class="lc-img">${data.link.emoji}</div>
+      <div class="lc-title">${data.link.title}</div>
+      <div class="lc-src">${data.link.src}</div>
+    </div>
+  `);
+  chat.appendChild(msgLink);
+  scrollToBottom();
+
+  // 2. 机器人"正在查证"
+  setTimeout(()=>{
+    const botTyping = createBotMsg(`
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">正在为您查证...</div>
+      <div class="verify-process" id="processBox">
+        ${data.process.map((p,i)=>`
+          <div class="verify-step" data-step="${i}">
+            <div class="icon">${i+1}</div>
+            <span>${p.step}</span>
+          </div>
+        `).join('')}
+      </div>
+    `);
+    botTyping.id = 'botVerifying';
+    chat.appendChild(botTyping);
+    scrollToBottom();
+
+    // 3. 逐步激活查证步骤
+    data.process.forEach((p, i)=>{
+      setTimeout(()=>{
+        const steps = document.querySelectorAll('#processBox .verify-step');
+        if(i>0) steps[i-1].classList.remove('active'), steps[i-1].classList.add('done');
+        if(steps[i]) steps[i].classList.add('active');
+        scrollToBottom();
+      }, p.delay);
+    });
+
+    // 4. 完成，替换为结果卡片
+    const totalTime = data.process[data.process.length-1].delay + 600;
+    setTimeout(()=>{
+      const verifying = document.getElementById('botVerifying');
+      if(verifying) verifying.remove();
+
+      const resultMsg = createBotMsg(`
+        <div class="result-card ${data.result.type}">
+          <div class="rc-header">${data.result.icon} ${data.result.title}</div>
+          <div class="rc-body">${data.result.body}</div>
+          <div class="rc-source">📚 来源：${data.result.source}</div>
+        </div>
+      `);
+      chat.appendChild(resultMsg);
+      scrollToBottom();
+      isProcessing = false;
+    }, totalTime);
+
+  }, 800);
+}
+
+// ===== 辅助函数 =====
+function createMsg(sender, content){
+  const div = document.createElement('div');
+  div.className = 'msg fade-in';
+  div.innerHTML = `
+    <div class="avatar" style="background:${sender.color}">${sender.avatar}</div>
+    <div>
+      <div class="name">${sender.name}</div>
+      <div class="bubble">${content}</div>
+    </div>
+  `;
+  return div;
+}
+
+function createBotMsg(content){
+  const div = document.createElement('div');
+  div.className = 'msg bot fade-in';
+  div.innerHTML = `
+    <div class="avatar" style="background:var(--wx-green)">🤖</div>
+    <div>
+      <div class="name">科普小助手</div>
+      <div class="bubble">${content}</div>
+    </div>
+  `;
+  return div;
+}
+
+function scrollToBottom(){
+  const chat = document.getElementById('chatArea');
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// B端筛选按钮交互
+document.querySelectorAll('.b-header .filter button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.b-header .filter button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
