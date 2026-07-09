@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 孝心辟谣官 · 创意方案（重构版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a2118;
+    --paper:#f7f1e8;
+    --paper-2:#efe5d3;
+    --accent:#d94f1e;
+    --accent-soft:#f2a07a;
+    --gold:#b8893a;
+    --green:#3f6b4e;
+    --muted:#7a6b58;
+    --line:#d9c9ad;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Noto Sans SC",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(217,79,30,0.06) 0, transparent 40%),
+      radial-gradient(circle at 88% 82%, rgba(63,107,78,0.07) 0, transparent 45%);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity:.5;mix-blend-mode:multiply;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px;position:relative;z-index:2}
+
+  .topbar{
+    border-bottom:1px solid var(--line);
+    padding:14px 0;
+    font-size:13px;letter-spacing:.18em;
+    color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;
+    text-transform:uppercase;
+  }
+  .topbar .track{color:var(--accent);font-weight:700}
+  .topbar .ver{color:var(--green);font-weight:600;font-size:12px}
+
+  .hero{padding:70px 0 50px;position:relative}
+  .hero .eyebrow{
+    display:inline-block;font-size:13px;letter-spacing:.3em;
+    color:var(--gold);font-weight:600;margin-bottom:24px;
+    padding:6px 14px;border:1px solid var(--gold);border-radius:2px;
+  }
+  .hero h1{
+    font-family:"Noto Serif SC",serif;font-weight:900;
+    font-size:clamp(48px,8vw,96px);line-height:1.02;letter-spacing:-.01em;
+    color:var(--ink);margin-bottom:8px;
+  }
+  .hero h1 .accent{color:var(--accent);position:relative;display:inline-block}
+  .hero h1 .accent::after{
+    content:"";position:absolute;left:-4%;right:-4%;bottom:8%;height:14px;
+    background:var(--accent-soft);opacity:.35;z-index:-1;border-radius:2px;
+  }
+  .hero .sub{
+    font-family:"Noto Serif SC",serif;
+    font-size:clamp(18px,2.2vw,24px);color:var(--muted);
+    margin-top:18px;max-width:720px;font-weight:400;
+  }
+  .hero .meta{margin-top:38px;display:flex;flex-wrap:wrap;gap:14px}
+  .chip{
+    font-size:13px;padding:8px 16px;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:999px;color:var(--ink);font-weight:500;
+  }
+  .chip strong{color:var(--accent)}
+
+  .quote-block{
+    margin:60px 0;padding:48px 56px;background:var(--ink);color:var(--paper);
+    border-radius:4px;position:relative;overflow:hidden;
+  }
+  .quote-block::before{
+    content:"";position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(217,79,30,.4),transparent 70%);
+  }
+  .quote-block .label{font-size:12px;letter-spacing:.3em;color:var(--accent-soft);margin-bottom:18px;font-weight:600}
+  .quote-block p{font-family:"Noto Serif SC",serif;font-size:clamp(20px,2.4vw,28px);line-height:1.6;font-weight:400}
+  .quote-block .signature{margin-top:24px;font-size:14px;color:var(--paper-2);opacity:.7}
+
+  section{padding:54px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:40px}
+  .sec-num{font-family:"Noto Serif SC",serif;font-size:14px;color:var(--accent);font-weight:600;letter-spacing:.2em}
+  .sec-title{font-family:"Noto Serif SC",serif;font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--ink);letter-spacing:-.005em}
+
+  .scene-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .scene{
+    background:var(--paper-2);padding:28px 26px;border-radius:4px;
+    border-left:3px solid var(--accent);transition:transform .3s ease,box-shadow .3s ease;
+  }
+  .scene:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(42,33,24,.12)}
+  .scene .tag{font-size:11px;letter-spacing:.2em;color:var(--accent);font-weight:700;margin-bottom:10px}
+  .scene h3{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:600;margin-bottom:10px;color:var(--ink)}
+  .scene p{font-size:15px;color:var(--muted);line-height:1.65}
+
+  .product{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  @media(max-width:820px){.product{grid-template-columns:1fr}}
+  .product .desc h3{font-family:"Noto Serif SC",serif;font-size:26px;font-weight:700;margin-bottom:18px}
+  .product .desc p{font-size:16px;color:var(--muted);margin-bottom:14px}
+  .product .desc .form-list{list-style:none;margin-top:18px}
+  .product .desc .form-list li{padding:12px 0;border-bottom:1px dashed var(--line);display:flex;gap:14px;align-items:flex-start}
+  .product .desc .form-list li::before{content:"◆";color:var(--accent);font-size:12px;margin-top:4px}
+
+  .phone{
+    width:280px;height:560px;margin:0 auto;background:#fff;border:8px solid var(--ink);
+    border-radius:36px;position:relative;
+    box-shadow:0 30px 60px rgba(42,33,24,.25),inset 0 0 0 2px var(--paper);
+    transform:rotate(-3deg);transition:transform .4s ease;
+  }
+  .phone:hover{transform:rotate(0deg) scale(1.02)}
+  .phone::before{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);width:80px;height:6px;background:var(--ink);border-radius:4px}
+  .phone-screen{
+    position:absolute;inset:24px 10px 10px;border-radius:24px;overflow:hidden;
+    background:linear-gradient(180deg,#fff8ef,#fff);padding:30px 14px 14px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .ps-header{text-align:center;font-family:"Noto Serif SC",serif;font-size:14px;font-weight:700;color:var(--ink)}
+  .ps-sub{text-align:center;font-size:10px;color:var(--muted);margin-top:-4px;margin-bottom:4px}
+  .ps-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px}
+  .ps-card .t{font-weight:700;font-size:10px;margin-bottom:4px}
+  .ps-card.bot{border-left:3px solid var(--green);background:#f0f7f3}
+  .ps-card.bot .t{color:var(--green)}
+  .ps-card .b{color:var(--muted);font-size:10px;margin-top:5px;line-height:1.5}
+  .ps-card .src{display:inline-block;font-size:9px;color:var(--gold);border:1px solid var(--gold);padding:1px 5px;border-radius:3px;margin-top:4px}
+  .ps-btn{margin-top:auto;background:var(--accent);color:#fff;text-align:center;padding:9px;border-radius:8px;font-size:11px;font-weight:600;letter-spacing:.05em}
+
+  .feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  @media(max-width:720px){.feat-grid{grid-template-columns:1fr}}
+  .feat{padding:28px 30px;background:var(--paper-2);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .3s}
+  .feat:hover{background:#e8dcc4}
+  .feat .ico{width:38px;height:38px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:18px;margin-bottom:14px}
+  .feat:nth-child(even) .ico{background:var(--green)}
+  .feat h4{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700;margin-bottom:8px}
+  .feat p{font-size:14px;color:var(--muted);line-height:1.6}
+
+  /* 关键决策：重构对比 */
+  .decide-intro{
+    background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);
+    padding:24px 28px;border-radius:4px;margin-bottom:32px;
+  }
+  .decide-intro p{font-size:15px;color:var(--muted)}
+  .decide-intro strong{color:var(--ink)}
+  .decide-list{display:flex;flex-direction:column;gap:18px}
+  .decide{
+    display:grid;grid-template-columns:1fr 60px 1fr;gap:0;align-items:stretch;
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;
+  }
+  @media(max-width:720px){.decide{grid-template-columns:1fr;gap:0}
+    .decide .arrow{display:none}}
+  .decide .before{background:#fbeae5;padding:24px 26px}
+  .decide .after{background:#eef4ee;padding:24px 26px}
+  .decide .arrow{
+    background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;
+    font-family:"Noto Serif SC",serif;font-size:24px;font-weight:900;
+  }
+  .decide .label{font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:8px}
+  .decide .before .label{color:#c0392b}
+  .decide .after .label{color:var(--green)}
+  .decide h4{font-family:"Noto Serif SC",serif;font-size:16px;font-weight:700;margin-bottom:6px}
+  .decide p{font-size:13px;color:var(--muted);line-height:1.55}
+  .decide .why{font-size:12px;color:var(--gold);margin-top:8px;font-weight:500}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  @media(max-width:720px){.compare{grid-template-columns:1fr}}
+  .compare .col{padding:32px}
+  .compare .col.bad{background:#fbeae5}
+  .compare .col.good{background:#eef4ee}
+  .compare .col h4{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .compare .col.bad h4{color:#c0392b}
+  .compare .col.good h4{color:var(--green)}
+  .compare .col ul{list-style:none}
+  .compare .col li{padding:8px 0;font-size:14px;color:var(--muted);border-bottom:1px dashed rgba(0,0,0,.08)}
+  .compare .col li:last-child{border:0}
+
+  .value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:820px){.value-grid{grid-template-columns:1fr}}
+  .value{padding:30px;background:#fff;border:1px solid var(--line);border-radius:4px;position:relative;overflow:hidden}
+  .value::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--accent)}
+  .value:nth-child(2)::before{background:var(--gold)}
+  .value:nth-child(3)::before{background:var(--green)}
+  .value .k{font-family:"Noto Serif SC",serif;font-size:14px;font-weight:600;letter-spacing:.15em;color:var(--accent);margin-bottom:14px}
+  .value:nth-child(2) .k{color:var(--gold)}
+  .value:nth-child(3) .k{color:var(--green)}
+  .value h3{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:700;margin-bottom:12px}
+  .value p{font-size:14px;color:var(--muted);line-height:1.7}
+  .value .stat{font-family:"Noto Serif SC",serif;font-size:32px;font-weight:900;color:var(--ink);margin-top:14px;display:block}
+  .value .stat span{font-size:13px;color:var(--muted);font-weight:400}
+
+  .biz{background:var(--ink);color:var(--paper);padding:48px;border-radius:4px;margin-top:20px}
+  .biz h3{font-family:"Noto Serif SC",serif;font-size:24px;margin-bottom:24px;color:var(--paper)}
+  .biz-row{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px}
+  .biz-item{flex:1;min-width:200px;padding:20px;background:rgba(255,255,255,.05);border-radius:4px;border:1px solid rgba(255,255,255,.1)}
+  .biz-item .p{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:900;color:var(--accent-soft)}
+  .biz-item .n{font-size:13px;color:var(--paper-2);opacity:.8;margin-top:6px}
+  .biz-item .tag-b{display:inline-block;font-size:10px;letter-spacing:.15em;padding:2px 8px;border-radius:3px;margin-bottom:8px;font-weight:700}
+  .biz-item.b2b .tag-b{background:var(--accent);color:#fff}
+  .biz-item.b2c .tag-b{background:rgba(255,255,255,.15);color:var(--paper)}
+
+  /* MVP 路线图 */
+  .roadmap{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+  .phase{display:grid;grid-template-columns:120px 1fr;gap:24px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:4px}
+  @media(max-width:720px){.phase{grid-template-columns:1fr}}
+  .phase .stage{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--accent)}
+  .phase .stage .n{font-size:32px;display:block}
+  .phase .stage .t{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:.1em}
+  .phase h4{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700;margin-bottom:8px}
+  .phase p{font-size:14px;color:var(--muted);line-height:1.65}
+
+  footer{padding:60px 0 40px;text-align:center;border-top:1px solid var(--line);margin-top:60px}
+  footer .logo{font-family:"Noto Serif SC",serif;font-size:28px;font-weight:900;color:var(--accent);margin-bottom:12px}
+  footer p{font-size:13px;color:var(--muted);letter-spacing:.05em}
+  footer .line{width:60px;height:2px;background:var(--accent);margin:20px auto}
+
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .hero h1,.hero .sub,.hero .meta,.hero .eyebrow{animation:rise .8s ease both}
+  .hero .sub{animation-delay:.15s}
+  .hero .meta{animation-delay:.3s}
+  section{animation:rise .7s ease both}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <span>AI Coding 大赛 · 报名创意方案</span>
+    <span><span class="track">赛道 / 社会服务</span> &nbsp;·&nbsp; <span class="ver">V2 重构版</span></span>
+  </div>
+
+  <!-- Hero -->
+  <header class="hero">
+    <span class="eyebrow">CREATIVE PROPOSAL · V2</span>
+    <h1>AI <span class="accent">孝心</span><br>辟谣官</h1>
+    <p class="sub">家庭群里的一位"中立第三方"——用权威信源检索代替推理判定，用机器人温和发声代替子女正面硬刚。</p>
+    <div class="meta">
+      <span class="chip">核心形态 · <strong>家庭群机器人</strong></span>
+      <span class="chip">技术路线 · <strong>RAG 摘要</strong></span>
+      <span class="chip">商业化 · <strong>B 端先行</strong></span>
+    </div>
+  </header>
+
+  <!-- 痛点引言 -->
+  <div class="quote-block">
+    <div class="label">THE PAIN POINT</div>
+    <p>"妈妈又转了一条'震惊！吃这个致癌'的链接，我一反驳就被怼'你不信我'。<br>父母不是蠢，是孤独、是怕生病、是想省钱；<br>我不是不孝，是没时间查证、不会用他们听得懂的话解释。"</p>
+    <div class="signature">—— 几乎每个同龄人都经历过的家庭场景</div>
+  </div>
+
+  <!-- 01 创意介绍 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01 / 创意介绍</span></div>
+    <h2 class="sec-title" style="margin-bottom:30px">想解决什么问题？</h2>
+    <p style="font-size:18px;color:var(--muted);max-width:820px;margin-bottom:18px">
+      父母在家族群大量转发养生谣言、伪科学、投资骗局，子女劝不动、查不过来——既伤家庭感情，又让父母面临被骗风险。
+    </p>
+    <p style="font-size:18px;color:var(--muted);max-width:820px;margin-bottom:18px">
+      <strong style="color:var(--ink)">动机：</strong>几乎每个家庭都在经历"代际信息鸿沟"引发的争吵。父母转发谣言的本质是恐惧（怕生病）和孤独；子女的无奈源于没有趁手工具和"对的话术"。
+    </p>
+    <p style="font-size:18px;color:var(--muted);max-width:820px">
+      <strong style="color:var(--ink)">大概是什么产品：</strong>一个以<strong>家庭群中立机器人</strong>为核心的 AI 辟谣助手（小程序 + 群机器人 + Web 管理端）。
+    </p>
+  </section>
+
+  <!-- 02 痛点场景 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02 / 痛点场景</span></div>
+    <h2 class="sec-title" style="margin-bottom:36px">如果没有它，用户会遇到什么？</h2>
+    <div class="scene-grid">
+      <div class="scene">
+        <div class="tag">SCENE 01</div>
+        <h3>"震惊！吃这个致癌"</h3>
+        <p>父母每天在群里转发伪科学养生文，子女不点开怕错过真消息，点开又是谣言，逐条查证心力交瘁。</p>
+      </div>
+      <div class="scene">
+        <div class="tag">SCENE 02</div>
+        <h3>"稳赚不赔的理财"</h3>
+        <p>父母被投资骗局话术打动，子女发现时往往已转账。中老年是电信诈骗重灾区，年均损失超千亿。</p>
+      </div>
+      <div class="scene">
+        <div class="tag">SCENE 03</div>
+        <h3>"偏方能治大病"</h3>
+        <p>父母信偏方拒就医，延误病情。冷冰冰的辟谣文章父母根本听不进去，反而觉得子女"看不起自己"。</p>
+      </div>
+      <div class="scene">
+        <div class="tag">SCENE 04</div>
+        <h3>"你不信我"的争吵</h3>
+        <p>子女一反驳就被怼，家庭群变成战场。父母觉得被否定，子女觉得不被信任，沟通彻底断裂。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 产品形态 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03 / 产品形态</span></div>
+    <h2 class="sec-title" style="margin-bottom:36px">家庭群里的"中立第三方"</h2>
+    <div class="product">
+      <div class="desc">
+        <h3>不让子女去"说服"，让第三方来"科普"</h3>
+        <p>把<strong>"子女 vs 父母"</strong>的对立，变成<strong>"第三方 vs 谣言"</strong>的中立。父母面对中立机器人时，防御心理远低于面对子女。</p>
+        <ul class="form-list">
+          <li>家庭群机器人：群内转链接 → 自动抓取 → 检索权威信源 → 中立温和回应</li>
+          <li>小程序：子女/父母主动把可疑链接丢进来，3 秒得到风险分析</li>
+          <li>Web 管理端：B 端（社区/养老机构）查看辖区谣言态势与科普数据</li>
+          <li>核心原则：AI 只做"匹配与摘要"，不独立判定真伪，规避误判风险</li>
+        </ul>
+      </div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="ps-header">家庭群 · 孝心辟谣官</div>
+          <div class="ps-sub">— 中立第三方 · 自动回应 —</div>
+          <div class="ps-card">
+            <div class="t" style="color:var(--muted)">妈妈：</div>
+            <div>"震惊！这5种食物致癌…"</div>
+          </div>
+          <div class="ps-card bot">
+            <div class="t">孝心辟谣官 · 自动回应</div>
+            <div>这条消息是 2022 年的旧谣复传啦～国家市监总局已辟谣。阿姨爱惜身体特别棒，一起看个靠谱科普好不好？😊</div>
+            <span class="src">来源：人民日报</span>
+          </div>
+          <div class="ps-card bot" style="border-left-color:var(--accent);background:#fdf3f0">
+            <div class="t" style="color:var(--accent)">⚠ 风险提示</div>
+            <div>检测到"稳赚不赔"理财话术，疑似骗局</div>
+            <div class="b">建议立即联系子女或拨打 96110</div>
+          </div>
+          <div class="ps-btn">查看完整信源</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 核心功能 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04 / 核心功能</span></div>
+    <h2 class="sec-title" style="margin-bottom:36px">六大能力闭环</h2>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="ico">检</div>
+        <h4>权威信源 RAG 摘要</h4>
+        <p>链接内容提取 → 检索权威媒体是否报道/辟谣 → AI 只做匹配与摘要，不独立判定。匹配不到就诚实说"未找到权威信源"。</p>
+      </div>
+      <div class="feat">
+        <div class="ico">和</div>
+        <h4>中立温和发声</h4>
+        <p>以"家庭群小助手"身份自动回应，不是子女说的。父母面对第三方时防御心理显著降低，沟通不再对立。</p>
+      </div>
+      <div class="feat">
+        <div class="ico">证</div>
+        <h4>权威来源佐证</h4>
+        <p>附央视、人民日报、三甲医院、国家市监总局等可信来源链接，让父母"看得见、信得过"。</p>
+      </div>
+      <div class="feat">
+        <div class="ico">警</div>
+        <h4>被动链接风险分析</h4>
+        <p>不碰聊天记录，只分析用户主动提交的链接/截图。识别域名特征、文案与已知骗局相似度，给出风险等级。</p>
+      </div>
+      <div class="feat">
+        <div class="ico">态</div>
+        <h4>谣言态势看板（B 端）</h4>
+        <p>社区/街道/养老机构查看辖区谣言类型分布、高发话题、诈骗预警趋势，辅助精准科普。</p>
+      </div>
+      <div class="feat">
+        <div class="ico">教</div>
+        <h4>轻量家庭科普</h4>
+        <p>用"谣言类型分布"替代复杂情绪建模（如"本月群内养生类谣言占 70%"），轻量起步，验证后再深化。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 关键决策：为什么这么改 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05 / 关键决策</span></div>
+    <h2 class="sec-title" style="margin-bottom:20px">三个原方案的漏洞，与重构对策</h2>
+    <div class="decide-intro">
+      <p>原方案存在三个逻辑弱点：<strong>①用话术解决信任问题（本质是关系问题）</strong>；<strong>②付费者与高频场景错位</strong>；<strong>③谣言识别准确率与冷启动悖论</strong>。重构版逐一给出对策。</p>
+    </div>
+    <div class="decide-list">
+      <div class="decide">
+        <div class="before">
+          <div class="label">原方案 · 漏洞 1</div>
+          <h4>子女转发 AI 话术给父母</h4>
+          <p>无论话术多温和，本质仍是"子女否定父母"，父母防御心理不变。</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="after">
+          <div class="label">重构 · 对策</div>
+          <h4>家庭群第三方机器人发声</h4>
+          <p>把"子女 vs 父母"变为"第三方 vs 谣言"，父母对中立方防御心理更低。</p>
+          <div class="why">化解：信任对立问题</div>
+        </div>
+      </div>
+      <div class="decide">
+        <div class="before">
+          <div class="label">原方案 · 漏洞 2</div>
+          <h4>C 端家庭订阅 99-199 元/年</h4>
+          <p>高频养生谣言不造成直接损失，子女付费意愿低；免费替代品多。</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="after">
+          <div class="label">重构 · 对策</div>
+          <h4>B 端先行，C 端免费引流</h4>
+          <p>社区/街道/养老机构采购（政府反诈预算），保险公司风控分成。C 端免费做口碑。</p>
+          <div class="why">化解：付费意愿不足</div>
+        </div>
+      </div>
+      <div class="decide">
+        <div class="before">
+          <div class="label">原方案 · 漏洞 3</div>
+          <h4>LLM 独立推理判定谣言 + 情绪洞察</h4>
+          <p>误判代价极大；权威数据库公开无壁垒；情绪建模冷启动难。</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="after">
+          <div class="label">重构 · 对策</div>
+          <h4>RAG 信源匹配 + 轻量类型分布</h4>
+          <p>AI 只做检索摘要不判定；用"谣言类型占比"替代情绪建模，先验证再深化。</p>
+          <div class="why">化解：准确率与冷启动</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 差异化 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06 / 差异化</span></div>
+    <h2 class="sec-title" style="margin-bottom:36px">与现有方案的差别</h2>
+    <div class="compare">
+      <div class="col bad">
+        <h4>✗ 现有方案</h4>
+        <ul>
+          <li>辟谣平台只给"真假结论"，不给沟通方案</li>
+          <li>反诈 APP 侧重事后拦截，不解决家庭沟通</li>
+          <li>通用 AI 问答冷冰冰，父母听不进去</li>
+          <li>子女手动查证耗时长，往往放弃</li>
+          <li>无 B 端采购形态，难规模化</li>
+        </ul>
+      </div>
+      <div class="col good">
+        <h4>✓ 孝心辟谣官 V2</h4>
+        <ul>
+          <li>家庭群第三方中立发声，化解信任对立</li>
+          <li>RAG 信源匹配，误判风险低、可追溯</li>
+          <li>被动链接分析，规避隐私合规风险</li>
+          <li>3 秒查证 + 一键转发，省时省力</li>
+          <li>B 端社区采购 + 反诈保险分成，路径清晰</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 价值与意义 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07 / 价值与意义</span></div>
+    <h2 class="sec-title" style="margin-bottom:36px">为什么值得做？</h2>
+    <div class="value-grid">
+      <div class="value">
+        <div class="k">SOCIAL · 社会价值</div>
+        <h3>守护银发群体</h3>
+        <p>减少中老年受谣言与诈骗侵害，缓解代际信息鸿沟引发的家庭矛盾，提升全民信息素养。</p>
+        <span class="stat">3亿+<span> 50岁以上网民</span></span>
+      </div>
+      <div class="value">
+        <div class="k">BUSINESS · 商业价值</div>
+        <h3>B 端驱动的蓝海</h3>
+        <p>社区反诈科普采购 + 保险风控分成，避开 C 端付费意愿不足，先 B 后 C 稳健变现。</p>
+        <span class="stat">B2B<span> 政府采购优先</span></span>
+      </div>
+      <div class="value">
+        <div class="k">EFFICIENCY · 效率提升</div>
+        <h3>解放子女时间</h3>
+        <p>把子女从"逐条查证 + 反复争吵"中解放出来，3 秒信源匹配 + 自动温和回应，沟通效率提升 10 倍。</p>
+        <span class="stat">10×<span> 沟通效率</span></span>
+      </div>
+    </div>
+
+    <div class="biz">
+      <h3>商业模式 · 三层变现</h3>
+      <p style="opacity:.8;font-size:15px">B 端为现金流主力，C 端为口碑入口，反诈保险为增量</p>
+      <div class="biz-row">
+        <div class="biz-item b2b">
+          <span class="tag-b">B 端 · 主力</span>
+          <div class="p">社区/养老采购</div>
+          <div class="n">按辖区家庭数年付，政府反诈科普预算充足，决策链清晰</div>
+        </div>
+        <div class="biz-item b2b">
+          <span class="tag-b">B 端 · 分成</span>
+          <div class="p">保险风控入口</div>
+          <div class="n">作为防骗风控工具换取保险分成，被骗家庭可获赔付</div>
+        </div>
+        <div class="biz-item b2c">
+          <span class="tag-b">C 端 · 引流</span>
+          <div class="p">免费 + 增值</div>
+          <div class="n">基础查证免费，深度报告/家庭群机器人高级版按月订阅</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 MVP 路线 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08 / MVP 路线</span></div>
+    <h2 class="sec-title" style="margin-bottom:24px">三阶段落地</h2>
+    <div class="roadmap">
+      <div class="phase">
+        <div class="stage"><span class="n">01</span><span class="t">PHASE 1</span></div>
+        <div>
+          <h4>验证单点：信源匹配 + 中立回应</h4>
+          <p>小程序 + 家庭群机器人。只做"链接丢进来 → 检索权威信源 → 温和摘要回应"。对接 1-2 个权威辟谣数据源（中国互联网联合辟谣平台、较真查证）。目标：验证家庭群使用率与 B 端社区采购意向。</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="stage"><span class="n">02</span><span class="t">PHASE 2</span></div>
+        <div>
+          <h4>B 端规模化：社区/养老机构看板</h4>
+          <p>上线 Web 管理端，提供辖区谣言态势看板、科普内容投放、诈骗预警趋势。签约 3-5 个社区/街道试点，跑通政府采购流程。同步接入保险公司风控合作。</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="stage"><span class="n">03</span><span class="t">PHASE 3</span></div>
+        <div>
+          <h4>深化：家庭档案 + 个性化科普</h4>
+          <p>基于积累数据上线轻量家庭科普档案（谣言类型分布、高频话题），AI 生成个性化科普内容推送。C 端推出高级订阅。形成"数据越多越准"的正循环。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">AI 孝心辟谣官</div>
+    <p>用 AI 的速度，传递中立的力量</p>
+    <div class="line"></div>
+    <p>AI Coding 大赛 · 社会服务赛道 · 创意展示 V2</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
