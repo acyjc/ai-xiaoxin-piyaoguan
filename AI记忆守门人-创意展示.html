@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 记忆守门人 · 创意方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16202b;
+    --paper:#f4f1ea;
+    --paper-2:#e8e3d6;
+    --night:#1c2a3a;
+    --night-2:#243648;
+    --amber:#e8923a;
+    --amber-soft:#f5b97a;
+    --teal:#2d7d7a;
+    --crimson:#b8453e;
+    --muted:#5a6675;
+    --line:#cfc8b6;
+    --light:#eef2f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Noto Sans SC",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.75;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity:.6;mix-blend-mode:multiply;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;position:relative;z-index:2}
+
+  /* 顶部 */
+  .topbar{
+    border-bottom:1px solid var(--line);
+    padding:14px 0;font-size:12px;letter-spacing:.2em;color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;
+  }
+  .topbar .tracks span{color:var(--amber);font-weight:700}
+  .topbar .tracks span+span::before{content:" + ";color:var(--muted)}
+
+  /* Hero - 夜色守护 */
+  .hero{
+    background:linear-gradient(180deg,var(--night) 0%,var(--night-2) 100%);
+    color:#f4f1ea;
+    margin:0 -28px;padding:90px 56px 80px;
+    position:relative;overflow:hidden;
+  }
+  @media(max-width:768px){.hero{margin:0 -16px;padding:70px 28px 60px}}
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(circle at 20% 30%,rgba(232,146,58,.18),transparent 45%),
+      radial-gradient(circle at 80% 70%,rgba(45,125,122,.15),transparent 45%);
+  }
+  /* 守护网络意象 */
+  .hero::after{
+    content:"";position:absolute;inset:0;opacity:.12;
+    background-image:
+      linear-gradient(rgba(245,185,122,.4) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(245,185,122,.4) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);
+  }
+  .hero-inner{position:relative;z-index:2;max-width:920px}
+  .hero .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:12px;letter-spacing:.32em;color:var(--amber-soft);
+    font-weight:600;margin-bottom:28px;
+  }
+  .hero .eyebrow .dot{width:8px;height:8px;background:var(--amber);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+  .hero h1{
+    font-family:"Noto Serif SC",serif;font-weight:900;
+    font-size:clamp(46px,7.5vw,88px);line-height:1.05;letter-spacing:-.01em;
+    margin-bottom:20px;
+  }
+  .hero h1 .amber{color:var(--amber);position:relative}
+  .hero h1 .amber::after{
+    content:"";position:absolute;left:0;right:0;bottom:6%;height:10px;
+    background:rgba(232,146,58,.25);z-index:-1;
+  }
+  .hero .sub{
+    font-family:"Noto Serif SC",serif;font-size:clamp(18px,2.2vw,24px);
+    color:#c9d4df;max-width:680px;margin-top:14px;font-weight:400;
+  }
+  .hero .meta{margin-top:42px;display:flex;flex-wrap:wrap;gap:12px}
+  .hero .chip{
+    font-size:12px;padding:8px 16px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(245,185,122,.3);
+    border-radius:999px;color:#e6d9c2;letter-spacing:.05em;
+  }
+  .hero .chip b{color:var(--amber)}
+
+  /* 数据冲击条 */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    background:var(--ink);color:var(--paper);
+    margin:0 -28px;
+  }
+  @media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr);margin:0 -16px}}
+  .stat{padding:36px 24px;text-align:center;border-right:1px solid rgba(255,255,255,.08)}
+  .stat:last-child{border:0}
+  @media(max-width:768px){.stat:nth-child(2){border:0}}
+  .stat .num{
+    font-family:"Cormorant Garamond","Noto Serif SC",serif;
+    font-size:clamp(36px,5vw,54px);font-weight:700;color:var(--amber);
+    line-height:1;
+  }
+  .stat .label{font-size:13px;color:#a8b4c0;margin-top:10px;letter-spacing:.05em}
+
+  /* 章节 */
+  section{padding:64px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:14px}
+  .sec-num{
+    font-family:"Cormorant Garamond",serif;font-size:14px;
+    color:var(--amber);font-weight:700;letter-spacing:.2em;
+  }
+  .sec-title{
+    font-family:"Noto Serif SC",serif;font-size:clamp(28px,4vw,40px);
+    font-weight:900;color:var(--ink);letter-spacing:-.005em;
+  }
+  .sec-desc{color:var(--muted);font-size:16px;max-width:720px;margin:0 0 36px}
+
+  /* 痛点场景 */
+  .pain-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  @media(max-width:760px){.pain-grid{grid-template-columns:1fr}}
+  .pain{
+    background:#fff;border:1px solid var(--line);border-left:4px solid var(--crimson);
+    padding:26px 28px;border-radius:4px;position:relative;
+    transition:transform .3s,box-shadow .3s;
+  }
+  .pain:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(22,32,43,.1)}
+  .pain .moment{
+    font-family:"Noto Serif SC",serif;font-size:15px;font-style:italic;
+    color:var(--crimson);margin-bottom:12px;line-height:1.6;
+  }
+  .pain .moment::before{content:"" "";font-size:24px;color:var(--crimson);opacity:.4}
+  .pain h3{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700;margin-bottom:8px}
+  .pain p{font-size:14px;color:var(--muted);line-height:1.7}
+
+  /* 产品架构 */
+  .arch{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  @media(max-width:760px){.arch{grid-template-columns:1fr}}
+  .arch-col{padding:36px}
+  .arch-col.left{background:var(--night);color:var(--paper)}
+  .arch-col.right{background:var(--paper-2)}
+  .arch-col h3{
+    font-family:"Noto Serif SC",serif;font-size:22px;font-weight:700;margin-bottom:8px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .arch-col.left h3{color:var(--amber-soft)}
+  .arch-col .tag{font-size:11px;letter-spacing:.2em;color:var(--amber);font-weight:700;margin-bottom:18px}
+  .arch-col.right .tag{color:var(--teal)}
+  .arch-col p{font-size:14px;line-height:1.7;margin-bottom:18px}
+  .arch-col.left p{color:#c9d4df}
+  .arch-col.right p{color:var(--muted)}
+  .arch-list{list-style:none}
+  .arch-list li{
+    padding:11px 0;font-size:14px;display:flex;gap:12px;align-items:flex-start;
+    border-bottom:1px dashed rgba(255,255,255,.1);
+  }
+  .arch-col.right .arch-list li{border-color:var(--line)}
+  .arch-list li:last-child{border:0}
+  .arch-list li b{font-weight:700}
+  .arch-col.left .arch-list li b{color:var(--amber-soft)}
+  .arch-col.right .arch-list li b{color:var(--teal)}
+  .arch-list li span{color:inherit;opacity:.85}
+
+  /* 走失防护流程 */
+  .flow{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px;
+  }
+  @media(max-width:860px){.flow{grid-template-columns:repeat(2,1fr)}}
+  .flow-step{
+    background:#fff;border:1px solid var(--line);border-radius:4px;padding:22px;
+    position:relative;
+  }
+  .flow-step .step-n{
+    position:absolute;top:-12px;left:18px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--amber);color:var(--night);
+    font-family:"Cormorant Garamond",serif;font-weight:700;font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .flow-step h4{font-family:"Noto Serif SC",serif;font-size:16px;font-weight:700;margin:8px 0 8px}
+  .flow-step p{font-size:13px;color:var(--muted);line-height:1.6}
+
+  /* 路人卡片 */
+  .roadside{
+    background:linear-gradient(135deg,var(--teal),#1f5e5c);color:#fff;
+    padding:36px;border-radius:4px;margin-top:24px;
+    display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;
+  }
+  @media(max-width:760px){.roadside{grid-template-columns:1fr}}
+  .roadside h3{font-family:"Noto Serif SC",serif;font-size:22px;margin-bottom:12px}
+  .roadside p{font-size:14px;opacity:.9;line-height:1.7;margin-bottom:10px}
+  .qr-mock{
+    background:#fff;border-radius:8px;padding:24px;text-align:center;color:var(--ink);
+    box-shadow:0 12px 30px rgba(0,0,0,.2);
+  }
+  .qr-mock .qr{
+    width:120px;height:120px;margin:0 auto 14px;
+    background:
+      linear-gradient(45deg,var(--ink) 25%,transparent 25%) 0 0/24px 24px,
+      linear-gradient(-45deg,var(--ink) 25%,transparent 25%) 0 0/24px 24px;
+    border:4px solid var(--ink);border-radius:8px;
+  }
+  .qr-mock .t{font-family:"Noto Serif SC",serif;font-weight:700;font-size:14px}
+  .qr-mock .s{font-size:11px;color:var(--muted);margin-top:4px}
+
+  /* 价值 */
+  .value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:860px){.value-grid{grid-template-columns:1fr}}
+  .value{
+    background:#fff;border:1px solid var(--line);border-radius:4px;padding:30px;
+    position:relative;overflow:hidden;
+  }
+  .value::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--amber)}
+  .value:nth-child(2)::before{background:var(--teal)}
+  .value:nth-child(3)::before{background:var(--crimson)}
+  .value .k{font-family:"Cormorant Garamond",serif;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--amber);margin-bottom:14px}
+  .value:nth-child(2) .k{color:var(--teal)}
+  .value:nth-child(3) .k{color:var(--crimson)}
+  .value h3{font-family:"Noto Serif SC",serif;font-size:20px;font-weight:700;margin-bottom:12px}
+  .value p{font-size:14px;color:var(--muted);line-height:1.75}
+
+  /* 公益与商业 */
+  .dual{
+    display:grid;grid-template-columns:1fr 1fr;gap:0;
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:20px;
+  }
+  @media(max-width:760px){.dual{grid-template-columns:1fr}}
+  .dual .c{padding:34px}
+  .dual .pub{background:#fbf6ec}
+  .dual .biz{background:var(--ink);color:var(--paper)}
+  .dual .c .label{font-size:11px;letter-spacing:.25em;font-weight:700;margin-bottom:10px}
+  .dual .pub .label{color:var(--amber)}
+  .dual .biz .label{color:var(--amber-soft)}
+  .dual .c h4{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:700;margin-bottom:14px}
+  .dual .c ul{list-style:none}
+  .dual .c li{padding:8px 0;font-size:14px;border-bottom:1px dashed var(--line);display:flex;gap:10px}
+  .dual .biz li{border-color:rgba(255,255,255,.12);color:#c9d4df}
+  .dual .pub li{color:var(--muted)}
+  .dual .c li b{color:var(--ink);min-width:90px}
+  .dual .biz li b{color:var(--amber-soft)}
+
+  /* 页脚 */
+  footer{
+    padding:70px 0 50px;text-align:center;border-top:1px solid var(--line);margin-top:70px;
+    background:linear-gradient(180deg,transparent,var(--paper-2));
+  }
+  footer .logo{font-family:"Noto Serif SC",serif;font-size:30px;font-weight:900;color:var(--night);margin-bottom:14px}
+  footer .logo .a{color:var(--amber)}
+  footer .slogan{font-family:"Noto Serif SC",serif;font-size:18px;color:var(--muted);font-style:italic}
+  footer .line{width:50px;height:2px;background:var(--amber);margin:24px auto}
+  footer .info{font-size:12px;color:var(--muted);letter-spacing:.1em}
+
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .hero-inner>*{animation:rise .8s ease both}
+  .hero-inner .sub{animation-delay:.15s}
+  .hero-inner .meta{animation-delay:.3s}
+  section{animation:rise .7s ease both}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <span>AI Coding 大赛 · 创意方案</span>
+    <span class="tracks"><span>社会服务</span><span>社会公益</span></span>
+  </div>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="wrap" style="padding:0 0">
+    <div class="hero-inner">
+      <div class="eyebrow"><span class="dot"></span> A WATCHDOG FOR FORGOTTEN MEMORIES</div>
+      <h1>AI <span class="amber">记忆</span>守门人</h1>
+      <p class="sub">为阿尔茨海默家庭织一张"隐形防护网"——让走失不再无援，让照护不再孤独。</p>
+      <div class="meta">
+        <span class="chip">产品形态 · <b>小程序 + Web + 路人协作网络</b></span>
+        <span class="chip">目标用户 · <b>认知障碍老人家属</b></span>
+        <span class="chip">公益属性 · <b>全国走失防护基础设施</b></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 数据冲击 -->
+<div class="stats">
+  <div class="stat"><div class="num">1500<span style="font-size:.6em">万</span></div><div class="label">中国认知障碍老人</div></div>
+  <div class="stat"><div class="num">50<span style="font-size:.6em">万/年</span></div><div class="label">老人走失人次</div></div>
+  <div class="stat"><div class="num">24<span style="font-size:.6em">h</span></div><div class="label">走失救援黄金期</div></div>
+  <div class="stat"><div class="num">50<span style="font-size:.6em">%</span></div><div class="label">照护者抑郁率</div></div>
+</div>
+
+<div class="wrap">
+
+  <!-- 01 痛点 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01 / PAIN POINT</span></div>
+    <h2 class="sec-title">真实发生在每个认知障碍家庭的至暗时刻</h2>
+    <p class="sec-desc">这不是"有也挺好"的痒点，是恐惧、崩溃、生命安全——不解决会"很痛"的真需求。</p>
+    <div class="pain-grid">
+      <div class="pain">
+        <div class="moment">父亲走出小区已经三个小时，天快黑了，我才发现他人不见了。</div>
+        <h3>走失之痛</h3>
+        <p>家属往往发现晚、找得乱，错过 24 小时黄金救援期。定位手环老人抗拒佩戴或经常没电，黄手环信息有限，报警又有流程时间。</p>
+      </div>
+      <div class="pain">
+        <div class="moment">她半夜不睡、骂人、反复问同一个问题，我已经三个月没睡过整觉。</div>
+        <h3>照护之困</h3>
+        <p>家属不知如何应对患者反复提问、妄想、攻击行为，孤立无援。照护者抑郁率超 50%，"照护者先倒下"是常态。</p>
+      </div>
+      <div class="pain">
+        <div class="moment">地铁口一位老人转了很久，我看着像走失，却不知道怎么开口、怎么帮。</div>
+        <h3>路人无措</h3>
+        <p>认知障碍老人沟通需特殊技巧，直接询问常引发恐慌或对抗。好心路人想帮却不会帮，错过关键救援窗口。</p>
+      </div>
+      <div class="pain">
+        <div class="moment">老人确诊时已是中晚期，医生说早两年干预，结果会完全不同。</div>
+        <h3>错过窗口</h3>
+        <p>早期症状被误认为"正常衰老"，就诊率不足 20%。错过黄金干预期，家庭和整个社会承担沉重代价。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 产品架构 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02 / SOLUTION</span></div>
+    <h2 class="sec-title">两大支柱：走失防护网 + AI 照护支持</h2>
+    <p class="sec-desc">不做医疗诊断（规避合规风险），做"风险预警 + 协作救援 + 照护赋能"——AI 真正发挥作用的环节。</p>
+    <div class="arch">
+      <div class="arch-col left">
+        <div class="tag">PILLAR ONE</div>
+        <h3>🛡 全国走失防护网</h3>
+        <p>一张全社会协作的隐形网络——老人随身携带数字身份，路人扫码即介入，AI 全程辅助寻人。</p>
+        <ul class="arch-list">
+          <li><b>数字身份码</b><span>卡片/贴纸/吊坠，扫码见"如何帮助"指引 + 匿名联系家属，不泄露隐私</span></li>
+          <li><b>AI 走失预测</b><span>基于日常行为规律，预警高风险时段，提醒加强看护</span></li>
+          <li><b>一键寻人</b><span>AI 生成专业寻人启事、规划搜索范围、动员附近志愿者</span></li>
+          <li><b>路人 AI 助手</b><span>指导如何与认知障碍老人沟通、如何安全协助</span></li>
+        </ul>
+      </div>
+      <div class="arch-col right">
+        <div class="tag">PILLAR TWO</div>
+        <h3>💜 AI 照护支持站</h3>
+        <p>给照护者"第二双手"——应对患者行为的实操话术、情绪出口、专业指引。</p>
+        <ul class="arch-list">
+          <li><b>照护话术库</b><span>AI 根据患者症状生成"怎么说、怎么做"——应对反复提问/妄想/攻击</span></li>
+          <li><b>情绪 AI 倾听</b><span>照护者随时倾诉，AI 减压 + 危机预警 + 同伴社区连接</span></li>
+          <li><b>认知风险早筛</b><span>趣味任务（画钟/词语回忆）生成趋势报告，提示早就医</span></li>
+          <li><b>就诊准备包</b><span>AI 整理症状记录，生成给医生的病情摘要，避免遗漏</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 走失防护流程 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03 / WORKFLOW</span></div>
+    <h2 class="sec-title">走失救援的 4 步闭环</h2>
+    <p class="sec-desc">从预防到救援，AI 串联家属、路人、社区、志愿者，把"孤军奋战"变成"全网协作"。</p>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-n">1</div>
+        <h4>日常预防</h4>
+        <p>老人携带数字身份码；AI 分析行为规律，标记走失高风险时段提醒家属。</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-n">2</div>
+        <h4>路人扫码</h4>
+        <p>路人遇疑似走失老人，扫码或拍照，AI 即时推送沟通指引与安全协助步骤。</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-n">3</div>
+        <h4>匿名联系</h4>
+        <p>路人一键拨通家属（号码双向隐藏），或呼叫平台代联络，保护双方隐私。</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-n">4</div>
+        <h4>AI 协作寻人</h4>
+        <p>若已失联，AI 生成寻人启事、规划搜索半径、动员附近注册志愿者参与。</p>
+      </div>
+    </div>
+
+    <div class="roadside">
+      <div>
+        <h3>路人是这条防护网的关键节点</h3>
+        <p>中国每年 50 万人次老人走失，仅靠家属远远不够。我们让每一位扫码相助的路人，都成为"记忆守门人"。</p>
+        <p style="opacity:.85">AI 会根据老人档案，告诉路人："请蹲下平视、语速放慢、不要拉扯、问封闭式问题……"——把善意变成有效的帮助。</p>
+      </div>
+      <div class="qr-mock">
+        <div class="qr"></div>
+        <div class="t">记忆守门人</div>
+        <div class="s">扫码帮助这位老人</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 价值 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04 / VALUE</span></div>
+    <h2 class="sec-title">为什么值得做？</h2>
+    <div class="value-grid">
+      <div class="value">
+        <div class="k">SOCIAL · 社会价值</div>
+        <h3>构建公益基础设施</h3>
+        <p>走失防护网络对全社会免费开放，是类似"110"的公益基础设施。降低走失伤亡、缓解家庭悲剧、提升全社会对认知障碍群体的协作救助能力。</p>
+      </div>
+      <div class="value">
+        <div class="k">PUBLIC · 公益价值</div>
+        <h3>守护最脆弱的群体</h3>
+        <p>认知障碍老人是最无助的群体之一，照护者是被忽视的"隐形患者"。早筛早干预可延缓病程 2-5 年，显著减轻家庭与社会负担。</p>
+      </div>
+      <div class="value">
+        <div class="k">BUSINESS · 商业价值</div>
+        <h3>万亿照护市场</h3>
+        <p>中国认知障碍照护市场规模超万亿。基础防护免费做公益，深度照护指南、专家咨询、机构对接为增值服务，痛点极痛，家属付费意愿强。</p>
+      </div>
+    </div>
+
+    <div class="dual">
+      <div class="c pub">
+        <div class="label">PUBLIC · 公益免费层</div>
+        <h4>面向全社会的守护网络</h4>
+        <ul>
+          <li><b>走失防护</b>数字身份码、路人协作、AI 寻人，全程免费</li>
+          <li><b>基础早筛</b>认知风险趣味自测，结果与就医建议</li>
+          <li><b>科普教育</b>认知障碍常识、路人沟通指南公开课</li>
+          <li><b>志愿者网络</b>注册志愿者参与寻人，公益积分激励</li>
+        </ul>
+      </div>
+      <div class="c biz">
+        <div class="label">BUSINESS · 增值服务层</div>
+        <h4>深度照护支持，家属付费</h4>
+        <ul>
+          <li><b>照护会员</b>个性化话术库 + 情绪 AI 倾听，99 元/年</li>
+          <li><b>专家咨询</b>三甲医院神经科/老年科在线咨询对接</li>
+          <li><b>机构对接</b>靠谱照护机构、日间照料、喘息服务推荐</li>
+          <li><b>企业 CSR</b>与险企/药企合作，做品牌公益与数据合规研究</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">AI <span class="a">记忆</span>守门人</div>
+    <div class="slogan">"他们忘记了世界，我们不能忘记他们。"</div>
+    <div class="line"></div>
+    <div class="info">AI Coding 大赛 · 社会服务 + 社会公益 · 创意展示</div>
+  </footer>
+
+</div>
+
+</body>
+</html>
